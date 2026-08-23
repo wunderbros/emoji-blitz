@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7657ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Emoji-Blitz">
+  <title>Emoji-Blitz – Das Wort-Ratespiel</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <main class="app-shell">
+    <header class="brand" aria-label="Emoji-Blitz">
+      <div class="brand-mark" aria-hidden="true">⚡</div>
+      <div>
+        <div class="eyebrow">DAS EMOJI-RATESPIEL</div>
+        <h1>Emoji-Blitz</h1>
+      </div>
+      <button class="sound-button" id="soundButton" type="button" aria-label="Töne ausschalten" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen active" id="startScreen" aria-labelledby="startTitle">
+      <div class="hero-card">
+        <div class="floating-emojis" aria-hidden="true"><span>🦔</span><span>🐷</span><span>7️⃣</span><span>😴</span></div>
+        <p class="kicker">10 Rätsel · je 30 Sekunden</p>
+        <h2 id="startTitle">Welches deutsche Wort steckt in den Emojis?</h2>
+        <p class="lead">Schnell raten lohnt sich: Bis zu <strong>20 Punkte</strong> pro Wort!</p>
+        <div class="score-rules" aria-label="Punkteregeln">
+          <div><strong>20</strong><span>0–10 Sek.</span></div>
+          <div><strong>15</strong><span>11–20 Sek.</span></div>
+          <div><strong>10</strong><span>21–30 Sek.</span></div>
+        </div>
+        <label class="player-field" for="playerName">
+          <span>Dein Name <small>(optional)</small></span>
+          <input id="playerName" type="text" autocomplete="name" maxlength="20" placeholder="z. B. Mia">
+        </label>
+        <button class="primary-button" id="startButton" type="button">Los geht’s! <span aria-hidden="true">🚀</span></button>
+        <p class="mini-note"><span id="puzzleCount">166</span> ausgewählte Rätsel · <span id="offlineStatus">funktioniert komplett offline</span></p>
+      </div>
+    </section>
+
+    <section class="screen" id="gameScreen" aria-labelledby="roundLabel">
+      <div class="game-topline">
+        <div><span class="muted">Rätsel</span> <strong id="roundLabel">1 / 10</strong></div>
+        <div class="score-pill"><span aria-hidden="true">⭐</span> <strong id="scoreLabel">0</strong></div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="progressBar"></div></div>
+      <div class="pause-notice" id="pauseNotice" hidden><span aria-hidden="true">⏸️</span> Pausiert – klicke ins Spiel, um weiterzumachen</div>
+
+      <article class="puzzle-card">
+        <div class="timer-wrap" id="timerWrap">
+          <svg class="timer-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="timer-bg" cx="60" cy="60" r="52"></circle>
+            <circle class="timer-value" id="timerRing" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="timer-number"><strong id="timerLabel">30</strong><span>Sek.</span></div>
+        </div>
+        <div class="category-pill" id="categoryLabel">Tiere · Leicht</div>
+        <div class="emoji-stage" id="emojiDisplay" role="img" aria-label="Emoji-Rätsel">🦔 🐷</div>
+        <p class="prompt">Welches Wort ist gemeint?</p>
+        <form id="answerForm" novalidate>
+          <label class="sr-only" for="answerInput">Deine Antwort</label>
+          <input id="answerInput" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Deine Antwort …" maxlength="40" required>
+          <button class="primary-button submit-button" type="submit">Antwort prüfen</button>
+        </form>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      </article>
+      <div class="round-dots" id="roundDots" aria-label="Fortschritt der Runde"></div>
+    </section>
+
+    <section class="screen" id="resultScreen" aria-labelledby="resultTitle">
+      <div class="result-card">
+        <div class="result-icon" id="resultIcon" aria-hidden="true">🏆</div>
+        <p class="kicker">RUNDE GESCHAFFT!</p>
+        <h2 id="resultTitle">Stark geraten!</h2>
+        <div class="final-score"><strong id="finalScore">0</strong><span>von 200 Punkten</span></div>
+        <p class="result-message" id="resultMessage"></p>
+        <div class="result-stats">
+          <div><strong id="correctCount">0</strong><span>richtig</span></div>
+          <div><strong id="fastCount">0</strong><span>blitzschnell</span></div>
+          <div><strong id="bestScore">0</strong><span>Rekord</span></div>
+        </div>
+        <section class="history-panel" aria-labelledby="historyTitle">
+          <div class="history-heading">
+            <h3 id="historyTitle">Letzte Ergebnisse</h3>
+            <span>nur auf diesem Gerät</span>
+          </div>
+          <div class="history-scroll">
+            <table>
+              <thead><tr><th>Spieler</th><th>Punkte</th><th>Richtig</th></tr></thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <div class="share-preview" id="sharePreview" aria-label="Teilbarer Ergebnistext"></div>
+        <div class="result-actions">
+          <button class="primary-button" id="againButton" type="button">Nächste Runde vorbereiten <span aria-hidden="true">👤</span></button>
+          <button class="secondary-button" id="shareButton" type="button">Ergebnis teilen <span aria-hidden="true">📣</span></button>
+        </div>
+        <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

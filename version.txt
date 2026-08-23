@@ -1,0 +1,2 @@
+Emoji-Blitz PWA v5
+Offline-Registrierung: extern über app.js
